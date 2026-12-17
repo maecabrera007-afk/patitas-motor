@@ -31,3 +31,14 @@ Salida esperada:
 git remote add origin https://github.com/<TU-USUARIO>/patitas-motor.git
 git push -u origin main
 ```
+
+
+## MiniReto 2: `ListaEnlazada`
+
+- `src/ListaEnlazada.js`: clase con `cabeza`, `cola`, `tamanio`, `agregarAlFinal`, `agregarAlInicio` (ambas $O(1)$), `recorrer(callback)`, `aArreglo()`, `estaVacia()` y `obtenerTamanio()`.
+- `pruebas/lista.js`: verificación de los 6 casos de inserción.
+
+Ejecutar pruebas:
+
+```bash
+node pruebas/lista.js
