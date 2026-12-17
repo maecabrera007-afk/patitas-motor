@@ -42,3 +42,15 @@ Ejecutar pruebas:
 
 ```bash
 node pruebas/lista.js
+
+
+
+## MiniReto 3: Búsqueda, inserción intermedia y eliminación
+
+- `src/ListaEnlazada.js`: agrega `buscar(condicion)`, `insertarDespuesDe(condicion, dato)` y `eliminar(condicion)`.
+- `pruebas/listaEnlazada.js`: verifica los seis casos borde (lista vacía, único nodo, cabeza, cola, inexistente e insertar después de la cola).
+
+Ejecutar pruebas:
+
+```bash
+node pruebas/listaEnlazada.js

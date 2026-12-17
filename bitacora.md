@@ -96,3 +96,38 @@ cabeza
 | `agregarAlInicio(dato)` | O(1) | Usa `this.cabeza` directamente, sin ciclos |
 | `recorrer(callback)` | O(n) | Visita cada nodo una vez desde `cabeza` hasta `null` |
 | `aArreglo()` | O(n) | Recorre todos los nodos para llenar el arreglo |
+
+
+
+## MiniReto 3: Búsqueda, inserción intermedia y eliminación
+
+### Dibujos de los tres casos de eliminación
+
+```text
+1) Eliminar la cabeza (A)
+   Antes:   cabeza -> [A] -> [B] -> [C] -> null  <- cola
+   Cambio:  cabeza = actual.siguiente   (si queda en null, cola = null)
+   Después: cabeza -> [B] -> [C] -> null  <- cola
+
+2) Eliminar un nodo intermedio (B)
+   Antes:   cabeza -> [A (anterior)] -> [B (actual)] -> [C] -> null  <- cola
+   Cambio:  anterior.siguiente = actual.siguiente
+   Después: cabeza -> [A] -> [C] -> null  <- cola
+
+3) Eliminar la cola (C)
+   Antes:   cabeza -> [A] -> [B (anterior)] -> [C (actual)] -> null  <- cola
+   Cambio:  anterior.siguiente = null;  cola = anterior;
+   Después: cabeza -> [A] -> [B] -> null  <- cola
+```
+
+### Complejidad de las operaciones
+
+| Método | Complejidad temporal | Motivo |
+|---|---|---|
+| `buscar(condicion)` | O(n) | En el peor caso recorre desde `cabeza` hasta `null` |
+| `insertarDespuesDe(condicion, dato)` | O(n) | Debe encontrar el nodo base recorriendo la lista; enlazar el nuevo es O(1) |
+| `eliminar(condicion)` | O(n) | Debe localizar el nodo `actual` y su `anterior`; reenlazar es O(1) |
+
+### ¿Por qué eliminar la cola requiere recorrer la lista?
+
+En una lista **simplemente enlazada**, cada nodo solo conoce a `siguiente`, no a `anterior`. Aunque ya tengamos la referencia `this.cola` apuntando al último nodo, **no podemos retroceder** desde `cola` al penúltimo nodo para asignarle `siguiente = null` y convertirlo en la nueva cola. Por eso hay que recorrer desde `cabeza` con los punteros `anterior` y `actual` hasta llegar a `cola`, lo que cuesta **O(n)**.
