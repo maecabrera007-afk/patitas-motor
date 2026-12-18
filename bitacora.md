@@ -131,3 +131,16 @@ cabeza
 ### ¿Por qué eliminar la cola requiere recorrer la lista?
 
 En una lista **simplemente enlazada**, cada nodo solo conoce a `siguiente`, no a `anterior`. Aunque ya tengamos la referencia `this.cola` apuntando al último nodo, **no podemos retroceder** desde `cola` al penúltimo nodo para asignarle `siguiente = null` y convertirlo en la nueva cola. Por eso hay que recorrer desde `cabeza` con los punteros `anterior` y `actual` hasta llegar a `cola`, lo que cuesta **O(n)**.
+
+
+## MiniReto 4: Registro clínico, reporte y comparativa (v0.1)
+
+### Tabla comparativa: `ListaEnlazada` vs. Arreglo
+
+| Operación | `ListaEnlazada` (con `cabeza` y `cola`) | Arreglo | Explicación breve |
+|---|---|---|---|
+| Agregar al final | O(1) | O(1) amortizado | La lista usa `this.cola` directamente; el arreglo agrega al final salvo cuando redimensiona |
+| Agregar al inicio | O(1) | O(n) | La lista solo actualiza `this.cabeza`; el arreglo debe desplazar todos los elementos |
+| Acceder a la atención número *k* | O(n) | O(1) | La lista recorre secuencialmente desde `cabeza`; el arreglo calcula la posición por índice |
+| Buscar | O(n) | O(n) | Ambas deben revisar elementos uno a uno hasta encontrar coincidencia |
+| Eliminar la primera | O(1) | O(n) | La lista mueve `cabeza = cabeza.siguiente`; el arreglo desplaza todos los elementos hacia la izquierda |

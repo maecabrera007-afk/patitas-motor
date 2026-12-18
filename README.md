@@ -54,3 +54,52 @@ Ejecutar pruebas:
 
 ```bash
 node pruebas/listaEnlazada.js
+
+
+
+# patitas-motor
+
+Motor de estructuras de datos construido desde cero en JavaScript (Node.js) para gestionar los historiales clínicos de la clínica veterinaria **Patitas** (**v0.1**).
+
+## Estructuras implementadas
+
+- `Nodo`: unidad básica con `dato` y referencia `siguiente`.
+- `ListaEnlazada`: lista simplemente enlazada con `cabeza`, `cola` y `tamanio`. Soporta inserción en O(1) al inicio y al final, recorrido con callbacks, conversión `aArreglo()`, búsqueda, inserción intermedia y eliminación con manejo de casos borde.
+- `RegistroClinico`: índice basado en `Map` que asocia cada mascota con su propia `ListaEnlazada` de atenciones.
+
+## Estructura del proyecto
+
+```text
+patitas-motor/
+├── src/
+│   ├── Nodo.js
+│   ├── ListaEnlazada.js
+│   ├── RegistroClinico.js
+│   └── reporte.js
+├── pruebas/
+│   ├── nodos.js
+│   ├── lista.js
+│   └── listaEnlazada.js
+├── bitacora.md
+└── README.md
+```
+
+## Cómo ejecutar
+
+```bash
+# MiniReto 1: nodos enlazados manualmente
+node pruebas/nodos.js
+
+# MiniReto 2: inserciones O(1) y los 6 casos de prueba
+node pruebas/lista.js
+
+# MiniReto 3: búsqueda, inserción intermedia, eliminación y casos borde
+node pruebas/listaEnlazada.js
+
+# MiniReto 4 (v0.1): reporte de historiales clínicos (Lola, Toby y Mía)
+node src/reporte.js
+```
+
+## Documentación
+
+Consulta `bitacora.md` para ver los diagramas de nodos y flechas, la demostración del enlace perdido, los casos borde de eliminación, el análisis de complejidades y la tabla comparativa entre lista enlazada y arreglo.
