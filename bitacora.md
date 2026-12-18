@@ -144,3 +144,42 @@ En una lista **simplemente enlazada**, cada nodo solo conoce a `siguiente`, no a
 | Acceder a la atención número *k* | O(n) | O(1) | La lista recorre secuencialmente desde `cabeza`; el arreglo calcula la posición por índice |
 | Buscar | O(n) | O(n) | Ambas deben revisar elementos uno a uno hasta encontrar coincidencia |
 | Eliminar la primera | O(1) | O(n) | La lista mueve `cabeza = cabeza.siguiente`; el arreglo desplaza todos los elementos hacia la izquierda |
+
+
+
+## Día 2 · MiniReto 1: Cola (FIFO) basada en nodos
+
+### Diagrama de `frente` y `final`
+
+```text
+Después de encolar a Lola, Toby y Mía:
+frente                                              final
+  │                                                   │
+  ▼                                                   ▼
+[Lola | •] ──► [Toby | •] ──► [Mía | null]     tamanio = 3
+
+Después de desencolar una vez (sale Lola):
+frente                          final
+  │                               │
+  ▼                               ▼
+[Toby | •] ──► [Mía | null]                    tamanio = 2
+```
+
+### Comparación de rendimiento: 100.000 turnos (`console.time`)
+
+| Implementación | Tiempo medido (100.000 encolar + desencolar) |
+|---|---|
+| `Cola` (nodos con `frente` y `final`) | *(pega aquí tu tiempo de terminal)* |
+| Arreglo (`push` + `shift`) | *(pega aquí tu tiempo de terminal)* |
+
+### Complejidad y explicación de la diferencia
+
+| Operación | `Cola` (nodos) | Arreglo (`push`/`shift`) | Justificación |
+|---|---|---|---|
+| `encolar` / `push` | O(1) | O(1) amortizado | La cola enlaza en `this.final`; el arreglo agrega al final salvo redimensionamiento |
+| `desencolar` / `shift` | O(1) | O(n) | La cola solo avanza `this.frente = this.frente.siguiente`; `shift()` desplaza todos los elementos restantes una posición a la izquierda |
+| `verFrente` / `arr[0]` | O(1) | O(1) | Acceso directo sin recorrer |
+| `estaVacia` | O(1) | O(1) | Compara contador o `length` con `0` |
+| `tamanio` | O(1) | O(1) | Devuelve contador o `length` |
+
+Con 100.000 turnos, `desencolar()` en `Cola` hace siempre un solo cambio de referencia (O(1) por operación, O(n) en total). En cambio, cada `shift()` en un arreglo mueve todos los elementos que quedan en la fila (O(n) por operación, lo que acumula O(n²) en total).
