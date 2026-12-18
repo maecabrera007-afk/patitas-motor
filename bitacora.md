@@ -183,3 +183,27 @@ frente                          final
 | `tamanio` | O(1) | O(1) | Devuelve contador o `length` |
 
 Con 100.000 turnos, `desencolar()` en `Cola` hace siempre un solo cambio de referencia (O(1) por operación, O(n) en total). En cambio, cada `shift()` en un arreglo mueve todos los elementos que quedan en la fila (O(n) por operación, lo que acumula O(n²) en total).
+
+
+## Día 2 · MiniReto 2: Recepción con urgencias y simulación
+
+### Cálculo manual (traza de la mañana del sábado)
+
+Cada atención dura 20 minutos y solo se puede atender a quien ya llegó cuando el consultorio queda libre.
+
+| Orden | Mascota | Tipo | Hora llegada | Hora atención | Hora fin | Espera |
+|---|---|---|---|---|---|---|
+| 1 | Toby | General | 8:00 | 8:00 | 8:20 | 0 min |
+| 2 | Luna | Urgencia | 8:10 | 8:20 | 8:40 | 10 min |
+| 3 | Kira | Urgencia | 8:25 | 8:40 | 9:00 | 15 min |
+| 4 | Rocky | Urgencia | 9:00 | 9:00 | 9:20 | 0 min |
+| 5 | Max | General | 8:05 | 9:20 | 9:40 | 75 min |
+| 6 | Simón | General | 8:20 | 9:40 | 10:00 | 80 min |
+| 7 | Nala | General | 8:40 | 10:00 | 10:20 | 80 min |
+
+- **Espera promedio Urgencias**: (10 + 15 + 0) / 3 = **8.33 min**
+- **Espera promedio Generales**: (0 + 75 + 80 + 80) / 4 = **58.75 min**
+
+### Verificación contra el programa
+
+El resultado de `node src/simulacion.js` coincide exactamente con el cálculo manual: ninguna mascota entra antes de su hora de llegada, ninguna consulta general entra mientras hay una urgencia esperando y dentro de cada tipo se mantiene el orden FIFO.
