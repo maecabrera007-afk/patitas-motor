@@ -207,3 +207,29 @@ Cada atención dura 20 minutos y solo se puede atender a quien ya llegó cuando 
 ### Verificación contra el programa
 
 El resultado de `node src/simulacion.js` coincide exactamente con el cálculo manual: ninguna mascota entra antes de su hora de llegada, ninguna consulta general entra mientras hay una urgencia esperando y dentro de cada tipo se mantiene el orden FIFO.
+
+
+
+## Día 2 · MiniReto 3: Pila (LIFO) y deshacer/rehacer (`Editor`)
+
+### Decisión de diseño de `Pila`: nodos vs. arreglo
+
+Elegimos implementar `Pila` con **nodos** (reutilizando `src/Nodo.js`):
+- `apilar`, `desapilar`, `verTope`, `estaVacia`, `tamanio` y `limpiar` son todas **O(1)** estricto (sin redimensionamiento de memoria).
+- Mantiene coherencia con la arquitectura del proyecto (`Nodo` sirve de base para `ListaEnlazada`, `Cola` y `Pila`).
+- Además, vaciar la pila de rehacer (`limpiar()`) solo asigna `this.tope = null` y `this._tamanio = 0`.
+
+### Traza de las dos pilas en la secuencia de 8 pasos
+
+Convención: `+X` = acción `AGREGAR X`, `-X` = acción `ELIMINAR X`. El elemento más a la derecha es el **tope** de la pila.
+
+| Paso | Operación | Historial de Lola | `pilaDeshacer` (base → tope) | `pilaRehacer` (base → tope) |
+|---|---|---|---|---|
+| 1 | `agregar A` | `[A]` | `[+A]` | `[]` |
+| 2 | `agregar B` | `[A, B]` | `[+A, +B]` | `[]` |
+| 3 | `eliminar A` | `[B]` | `[+A, +B, -A]` | `[]` |
+| 4 | `deshacer` | `[A, B]` | `[+A, +B]` | `[-A]` |
+| 5 | `deshacer` | `[A]` | `[+A]` | `[-A, +B]` |
+| 6 | `rehacer` | `[A, B]` | `[+A, +B]` | `[-A]` |
+| 7 | `agregar C` | `[A, B, C]` | `[+A, +B, +C]` | `[]` *(se vacía)* |
+| 8 | `rehacer` | `[A, B, C]` | `[+A, +B, +C]` | `[]` *(sin efecto)* |
