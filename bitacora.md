@@ -233,3 +233,15 @@ Convención: `+X` = acción `AGREGAR X`, `-X` = acción `ELIMINAR X`. El element
 | 6 | `rehacer` | `[A, B]` | `[+A, +B]` | `[-A]` |
 | 7 | `agregar C` | `[A, B, C]` | `[+A, +B, +C]` | `[]` *(se vacía)* |
 | 8 | `rehacer` | `[A, B, C]` | `[+A, +B, +C]` | `[]` *(sin efecto)* |
+
+## Día 2 · MiniReto 4: Tabla general de estructuras — Patitas v0.2
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales y complejidad |
+|---|---|---|---|
+| `Nodo` | Enlace simple | Unidad base de listas, colas y pilas | Crear nodo: O(1) |
+| `ListaEnlazada` | Secuencial (con `cabeza` y `cola`) | Historial clínico de cada mascota | `agregarAlInicio`: O(1), `agregarAlFinal`: O(1), `buscar`: O(n), `insertarDespuesDe`: O(n), `eliminar`: O(n), `recorrer`: O(n) |
+| `Cola` | FIFO (primero en entrar, primero en salir) | Fila de turnos generales y fila de urgencias | `encolar`: O(1), `desencolar`: O(1), `verFrente`: O(1), `estaVacia`: O(1), `tamanio`: O(1) |
+| `Pila` | LIFO (último en entrar, primero en salir) | Pilas de deshacer y rehacer en el `Editor` | `apilar`: O(1), `desapilar`: O(1), `verTope`: O(1), `estaVacia`: O(1), `tamanio`: O(1) |
+| `RegistroClinico` | Índice (`Map`) + `ListaEnlazada` | Agrupa los historiales por nombre de mascota | `registrarAtencion`: O(1), `obtenerCostoTotal`: O(n), `obtenerUltimaVacunacion`: O(n) |
+| `Recepcion` | Dos `Cola`s con prioridad | Prioriza urgencias antes que consultas generales | `registrarLlegada`: O(1), `llamarSiguiente`: O(1) |
+| `Editor` | Dos `Pila`s (acciones reversibles) | Envuelve `RegistroClinico` con deshacer/rehacer | `agregar`: O(1), `eliminar`: O(n), `deshacer`: O(1)/O(n), `rehacer`: O(1)/O(n) |
