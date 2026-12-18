@@ -339,3 +339,62 @@ Categoría "Cirugías": 0 servicios directos y dos subcategorías (Esterilizaci�
     retorna 3                                        pila: []
 
 Profundidad máxima de la pila: 2 marcos (Cirugías más una subcategoría).
+
+---
+
+## MiniReto 11: El historial recursivo
+
+### Por qué `imprimirAlReves()` no necesita arreglos ni pilas explícitas
+
+En `_imprimirAlReves(nodo)`, la llamada recursiva ocurre **antes** de imprimir el dato del nodo actual:
+
+```js
+_imprimirAlReves(nodo, impresora) {
+    if (nodo === null) return;
+    this._imprimirAlReves(nodo.siguiente, impresora);
+    // aquí se imprime nodo.dato
+}
+```
+
+Cada llamada pendiente queda apilada como un marco en la **pila de llamadas** del motor de JavaScript (una estructura LIFO implícita). Para el historial de Lola (`02/02 → 15/03 → 20/05 → null`):
+
+    _imprimirAlReves(02/02)         pila: [02/02]
+    └─ _imprimirAlReves(15/03)      pila: [02/02, 15/03]
+       └─ _imprimirAlReves(20/05)   pila: [02/02, 15/03, 20/05]
+          └─ _imprimirAlReves(null) → retorna (caso base)
+       imprime 20/05                pila: [02/02, 15/03]
+    imprime 15/03                   pila: [02/02]
+    imprime 02/02                   pila: []
+
+Ningún nodo se imprime mientras se baja hacia el final; todos esperan en la pila. Al alcanzar `null`, los marcos se desapilan en orden inverso (último en entrar, primero en salir), mostrando primero la atención más reciente (`20/05`) y al final la más antigua (`02/02`). La pila de llamadas hace exactamente el mismo trabajo que haría una `Pila` explícita.
+
+### Experimento con 100.000 atenciones
+
+Se generó una `ListaEnlazada` con 100.000 atenciones y se ejecutó `tamanioRecursivo()` en Node.js v22.22.1 (ver `pruebas/recursion_lista.js`).
+
+- **Resultado observado:** `RangeError: Maximum call stack size exceeded`.
+- **Causa (memoria O(n) en la pila de llamadas):** cada llamada a `_tamanioRecursivo(nodo)` debe esperar el retorno de `_tamanioRecursivo(nodo.siguiente)` para poder sumar `1 + resultado`. Por eso el motor mantiene vivos los *n* marcos simultáneamente en la pila de llamadas, consumiendo espacio **O(n)**.
+- En V8/Node.js, la pila de llamadas tiene un límite fijo de memoria (aproximadamente ~9.600–10.000 marcos anidados en esta prueba). Al intentar apilar 100.000 marcos, la pila se desborda antes de llegar al caso base.
+- En contraste, `obtenerTamanio()` (O(1) tiempo y espacio) y `costoTotal()` iterativo (O(n) tiempo y O(1) espacio) procesaron los 100.000 nodos sin error porque solo reutilizan unas pocas variables locales.
+
+### Tabla comparativa: iterativa vs. recursiva
+
+Sea *n* la cantidad de nodos de la lista.
+
+| Operación | Iterativa (tiempo) | Iterativa (memoria) | Recursiva (tiempo) | Recursiva (memoria) |
+|-----------|--------------------|---------------------|--------------------|---------------------|
+| `obtenerTamanio` / `tamanioRecursivo` | O(1) con contador (O(n) recorriendo) | O(1) | O(n) | O(n) |
+| `costoTotal` / `costoTotalRecursivo` | O(n) | O(1) | O(n) | O(n) |
+| `buscar` / `buscarRecursivo` | O(1) mejor / O(n) peor | O(1) | O(1) mejor / O(n) peor | O(1) mejor / O(n) peor |
+| `imprimirAlReves` | O(n) (requiere pila o arreglo auxiliar) | O(n) | O(n) | O(n) (pila de llamadas) |
+
+### Decisión oficial para el motor Patitas
+
+| Operación | Versión oficial en el motor | Justificación |
+|-----------|-----------------------------|---------------|
+| Tamaño (`obtenerTamanio`) | **Iterativa / contador O(1)** | Devuelve el tamaño en tiempo y memoria constantes y nunca desborda la pila, sin importar cuántas atenciones existan. |
+| Costo total (`costoTotal`) | **Iterativa** | Recorre los nodos en O(n) usando memoria O(1). La versión recursiva no simplifica de forma significativa el código y falla con listas grandes (~10.000+ nodos). |
+| Búsqueda (`buscar`) | **Iterativa** | Mismo tiempo O(n) en el peor caso, pero memoria O(1). En JavaScript no hay optimización de recursión de cola garantizada en V8, así que la versión recursiva arriesga `RangeError` en listas largas. |
+| Imprimir al revés (`imprimirAlReves`) | **Recursiva solo para historiales cortos** (con respaldo iterativo usando `Pila` o lista invertida si crecieran) | Para historiales clínicos reales de una mascota (decenas o pocos cientos de atenciones) es clara y no crea estructuras extra; sin embargo, ante miles de registros convendría una pila explícita en heap en lugar de la pila de llamadas. |
+
+**Conclusión general:** la recursión brilla en estructuras ramificadas de poca profundidad (como el árbol del catálogo de servicios del MiniReto 9, donde la profundidad es 3), pero en estructuras lineales largas como una `ListaEnlazada` el costo O(n) de pila la hace inferior a la iteración en JavaScript.

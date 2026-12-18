@@ -166,6 +166,78 @@ class ListaEnlazada {
         return true;
     }
 
+    // Suma el campo costo de todas las atenciones de forma iterativa. O(n) tiempo, O(1) memoria
+    costoTotal() {
+        let total = 0;
+        let actual = this.cabeza;
+        while (actual !== null) {
+            total += actual.dato.costo || 0;
+            actual = actual.siguiente;
+        }
+        return total;
+    }
+
+    // Cuenta los nodos recursivamente. O(n) tiempo, O(n) memoria en la pila de llamadas
+    tamanioRecursivo() {
+        return this._tamanioRecursivo(this.cabeza);
+    }
+
+    _tamanioRecursivo(nodo) {
+        if (nodo === null) {
+            return 0;
+        }
+        return 1 + this._tamanioRecursivo(nodo.siguiente);
+    }
+
+    // Suma el costo de las atenciones recursivamente. O(n) tiempo, O(n) memoria en la pila
+    costoTotalRecursivo() {
+        return this._costoTotalRecursivo(this.cabeza);
+    }
+
+    _costoTotalRecursivo(nodo) {
+        if (nodo === null) {
+            return 0;
+        }
+        return (nodo.dato.costo || 0) + this._costoTotalRecursivo(nodo.siguiente);
+    }
+
+    // Busca el primer dato que cumple la condición recursivamente. O(n) tiempo, O(n) memoria
+    buscarRecursivo(condicion) {
+        return this._buscarRecursivo(this.cabeza, condicion);
+    }
+
+    _buscarRecursivo(nodo, condicion) {
+        if (nodo === null) {
+            return null;
+        }
+        if (condicion(nodo.dato)) {
+            return nodo.dato;
+        }
+        return this._buscarRecursivo(nodo.siguiente, condicion);
+    }
+
+    // Muestra el historial de la atención más reciente a la más antigua sin arreglos
+    // ni pilas explícitas: la pila de llamadas invierte el orden. O(n) tiempo y memoria
+    imprimirAlReves(impresora = console.log) {
+        this._imprimirAlReves(this.cabeza, impresora);
+    }
+
+    _imprimirAlReves(nodo, impresora) {
+        if (nodo === null) {
+            return;
+        }
+        this._imprimirAlReves(nodo.siguiente, impresora);
+        const a = nodo.dato;
+        if (a && typeof a === 'object' && 'fecha' in a && 'motivo' in a) {
+            const costo = typeof a.costo === 'number'
+                ? '$' + a.costo.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+                : 'pendiente';
+            impresora(`${a.fecha} | ${a.motivo} | ${a.veterinario} | ${costo}`);
+        } else {
+            impresora(a);
+        }
+    }
+
     estaVacia() {
         return this.cabeza === null;
     }
